@@ -1,5 +1,6 @@
-from db_connection import DBConnection
-from client import Client, ClientMapper
+from models.client import Client, ClientMapper
+from models.db_connection import DBConnection
+from models.repository_base import ClientRepositoryBase
 
 
 class Client_rep_DB:

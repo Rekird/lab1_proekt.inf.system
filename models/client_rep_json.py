@@ -1,13 +1,14 @@
 import json
 import os
-from client import Client
-from repository_base import ClientRepositoryBase
+from models.client import Client
+from models.repository_base import ClientRepositoryInMemory
 
 
 class Client_rep_json(ClientRepositoryBase):
     def __init__(self, file_path: str):
         super().__init__()  # Вызов конструктора родителя (создаст self.clients = [])
         self.file_path = file_path
+        self._memory = ClientRepositoryInMemory()  # Композиция
         self.read_from_file()
 
     def read_from_file(self):
@@ -31,3 +32,12 @@ class Client_rep_json(ClientRepositoryBase):
                 for c in self.clients
             ]
             json.dump(data, f, ensure_ascii=False, indent=4)
+
+    # Делегирование (Прокси-методы)
+    def get_all(self): return self._memory.get_all()
+    def get_by_id(self, client_id): return self._memory.get_by_id(client_id)
+    def get_k_n_short_list(self, k, n): return self._memory.get_k_n_short_list(k, n)
+    def add(self, client): return self._memory.add(client)
+    def update(self, client_id, new_client): return self._memory.update(client_id, new_client)
+    def delete(self, client_id): return self._memory.delete(client_id)
+    def get_count(self): return self._memory.get_count()    

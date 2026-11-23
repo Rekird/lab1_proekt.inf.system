@@ -1,61 +1,161 @@
-from client import Client
-from client_rep_json import Client_rep_json
-from client_rep_yaml import Client_rep_yaml
 import os
+from models.client import Client, ClientMapper
+from models.client_manager import ClientManager
+from models.client_rep_decorator import (
+    ClientRepositoryDBSortFilterDecorator,
+    ClientRepositoryFilterSortDecorator,
+)
 
 
-def run_tests(repo, file_name):
-    print(f"Тестирование:{repo.__class__.__name__}")
+def test_client():
+    print("=== 1. ТЕСТ КЛАССА CLIENT ===")
+    
+    # Создание разными способами
+    c1 = Client(1, "Иванов", "Иван", "1111 222222", "9001112233")
+    c2 = Client('{"client_id": 2, "last_name": "Петров", "first_name": "Петр", "passport_data": "3333 444444", "phone_number": "9009998877"}')
+    c3 = Client("3, Сидоров, Алексей, 1111 222222, 9005554433")
+    
+    print(f"  Из аргументов: {c1}")
+    print(f"  Из JSON:       {c2}")
+    print(f"  Из CSV:        {c3}")
+    
+    # Проверка равенства (по паспорту)
+    assert c1 == c3, "Иванов и Сидоров должны быть равны (одинаковый паспорт)"
+    assert c1 != c2
+    print("  Сравнение и хэширование: OK")
 
-    if os.path.exists(file_name):
-        os.remove(file_name)
-    repo.clients = []
+    # Проверка валидации
+    try:
+        Client(1, "", "Иван", "1234 567890", "9001112233")
+        raise AssertionError("Пустая фамилия должна вызывать ошибку")
+    except ValueError:
+        print("  Валидация (пустая фамилия): OK")
+    
+    print("  Краткая версия:", ClientMapper.short_version(c1))
+    print()
 
-    print("1. Добавление новых клиентов...")
-    repo.add(Client(1, "Яковлев", "Яков", "1111 222222", "9991112233"))
-    repo.add(Client(1, "Иванов", "Иван", "3333 444444", "9995556677"))
-    repo.add(Client(1, "Алексеев", "Алексей", "5555 666666", "8880001122"))
 
-    print(f"2. Количество элементов в памяти: {repo.get_count()}")
+def test_crud(manager: ClientManager, storage_name: str):
+    print(f"=== 2. ТЕСТ CRUD (Хранилище: {storage_name}) ===")
+    start_count = manager.get_count()
 
-    print("\n3. Сортировка по фамилии:")
-    repo.sort_by_last_name()
-    for c in repo.clients:
-        print(f"   - {c.last_name} {c.first_name} (ID: {c.client_id})")
+    # CREATE
+    c1 = Client(1, "Смирнов", "Алексей", "1234 567890", "9990001122")
+    c2 = Client(1, "Кузнецова", "Анна", "0987 654321", "9992223344")
+    manager.add(c1)
+    manager.add(c2)
+    print(f"  Добавлено 2 клиента. Всего: {manager.get_count()}")
 
-    print("\n4. Получение короткого списка (k=2, n=1, первая страница):")
-    short_list = repo.get_k_n_short_list(k=2, n=1)
-    for short_client in short_list:
-        print(f"   - {short_client}")
+    # READ
+    found = manager.get_by_id(c1.client_id)
+    assert found.last_name == "Смирнов"
+    print(f"  Поиск по ID {c1.client_id}: {found.last_name}")
 
-    print("\n5. Получение клиента по ID=2:")
-    client_to_update = repo.get_by_id(2)
-    print(f"   - Найден: {client_to_update}")
+    # UPDATE
+    updated = Client(c1.client_id, "Смирнов-Новый", "Алексей", "1234 567890", "9990001122")
+    manager.update(c1.client_id, updated)
+    assert manager.get_by_id(c1.client_id).last_name == "Смирнов-Новый"
+    print(f"  После обновления: {manager.get_by_id(c1.client_id).last_name}")
 
-    print("\n6. Обновление клиента с ID=2 (меняем имя на 'Петр'):")
-    client_to_update.first_name = "Петр"
-    repo.update(2, client_to_update)
-    print(f"   - После обновления: {repo.get_by_id(2)}")
+    # GET PAGE (k=2, n=1)
+    page = manager.get_k_n_short_list(2, 1)
+    print(f"  Страница 1 (k=2, n=1): {[str(x) for x in page]}")
 
-    print("\n7. Удаление клиента с ID=1:")
-    repo.delete(1)
-    print(f"   - Количество элементов после удаления: {repo.get_count()}")
+    # DELETE
+    manager.delete(c2.client_id)
+    assert manager.get_count() == start_count + 1
+    print(f"  Удалён клиент ID {c2.client_id}. Всего: {manager.get_count()}\n")
 
-    print(f"\n8. Сохранение данных в {file_name} и повторное чтение...")
-    repo.write_to_file()
 
-    repo.clients = []
-    repo.read_from_file()
-    print(f"   - Успешно прочитано элементов из файла: {repo.get_count()}")
-    for c in repo.clients:
-        print(f"   - {c}")
+def test_file_decorator(manager: ClientManager):
+    print("=== 3. ТЕСТ ФАЙЛОВОГО ДЕКОРАТОРА ===")
+    d = ClientRepositoryFilterSortDecorator(manager)
+    
+    # Сортировка в памяти
+    page = d.get_k_n_short_list(2, 1, sort_by="last_name")
+    print(f"  Сортировка по фамилии: {[str(x) for x in page]}")
+    
+    # Ошибка при неверном поле
+    try:
+        d.get_count(sort_by="unknown_field")
+        raise AssertionError("Должно быть ValueError")
+    except ValueError:
+        print("  Неверное поле сортировки: ValueError (ожидаемо)\n")
+
+
+def test_db_decorator(manager: ClientManager):
+    print("=== 4. ТЕСТ SQL-ДЕКОРАТОРА (БД) ===")
+    d = ClientRepositoryDBSortFilterDecorator(manager)
+    
+    # Сортировка через SQL (ORDER BY)
+    page = d.get_k_n_short_list(2, 1, sort_by="last_name")
+    print(f"  SQL: ORDER BY last_name ASC -> {[str(x) for x in page]}")
+    
+    # Фильтрация через SQL (WHERE)
+    filtered = d.get_k_n_short_list(5, 1, filter_by={"last_name": "Смирнов-Новый"})
+    print(f"  SQL: WHERE last_name='Смирнов-Новый' -> найдено {len(filtered)}")
+    
+    # Ошибки
+    try:
+        d.get_count(filter_by={"unknown": "x"})
+        raise AssertionError("Должно быть ValueError")
+    except ValueError:
+        print("  Неверное поле фильтра: ValueError (ожидаемо)\n")
+
+
+def demo_transfer():
+    print("=== 5. ДЕМОНСТРАЦИЯ: ЧТЕНИЕ ИЗ YAML, ЗАПИСЬ В JSON (БЕЗ ПОДНЯТИЯ БД) ===")
+    
+    # Создаём пустой менеджер
+    manager = ClientManager()
+
+    # 1. Читаем из YAML (определяется автоматически по .yaml)
+    manager.open("test_data.yaml")
+    clients = manager.get_all()
+    print(f"  Прочитано из YAML: {len(clients)} клиентов")
+
+    # 2. Переключаемся на JSON (определяется по .json)
+    manager.open("export.json")
+    for c in clients:
+        manager.add(c)
+    print(f"  Записано в JSON: {manager.get_count()} клиентов")
+    print("  БД не была инициализирована (соединение не открывалось)!\n")
 
 
 if __name__ == "__main__":
-    # Тестируем JSON
-    json_repo = Client_rep_json("test_data.json")
-    run_tests(json_repo, "test_data.json")
+    # 1. Тест доменной модели
+    test_client()
 
-    # Тестируем YAML
-    yaml_repo = Client_rep_yaml("test_data.yaml")
-    run_tests(yaml_repo, "test_data.yaml")
+    # 2. Тест JSON через ClientManager
+    manager = ClientManager("test_data.json")
+    test_crud(manager, "JSON")
+    test_file_decorator(manager)
+
+    # 3. Тест YAML через ClientManager
+    manager.open("test_data.yaml")
+    test_crud(manager, "YAML")
+    test_file_decorator(manager)
+
+    # 4. Тест БД через ClientManager (только если задан пароль)
+    if not os.environ.get("DB_PASSWORD"):
+        print("=== 4. ТЕСТ БД ПРОПУЩЕН (нет DB_PASSWORD) ===\n")
+    else:
+        db_config = {
+            "dbname": os.environ.get("DB_NAME", "Lombard"),
+            "user": os.environ.get("DB_USER", "postgres"),
+            "password": os.environ["DB_PASSWORD"],
+            "host": os.environ.get("DB_HOST", "localhost"),
+        }
+        manager.open(db_config)  # Подключаем БД (определяется по типу dict)
+        
+        # Очистка таблицы перед тестом (через адаптер внутри менеджера)
+        with manager._storage.adaptee.db_manager.get_connection().cursor() as cur:
+            cur.execute("TRUNCATE TABLE clients RESTART IDENTITY;")
+            
+        test_crud(manager, "PostgreSQL")
+        test_db_decorator(manager)
+
+    # 5. Демонстрация переноса данных
+    demo_transfer()
+
+    print("ВСЕ ПРОВЕРКИ И ДЕМОНСТРАЦИЯ ПРОЙДЕНЫ!")

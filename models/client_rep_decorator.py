@@ -1,5 +1,5 @@
-from client_rep_adapter import ClientRepositoryBase
-from client import Client
+from models.client import Client, ClientMapper
+from models.repository_base import ClientRepositoryBase
 
 
 class ClientRepositoryDecorator(ClientRepositoryBase):
