@@ -17,23 +17,24 @@ class MainController(BaseHTTPRequestHandler):
             self.send_error(404, "Not Found")
 
     def show_main_page(self):
-        # Получаем краткую инфу (список ClientShort)
         clients = self.manager.get_k_n_short_list(100, 1)
         
-        # Рендерим HTML (View)
         html = """
         <html>
             <head>
                 <meta charset="utf-8">
                 <title>Клиенты</title>
                 <style>
-                    table { border-collapse: collapse; width: 50%; }
+                    table { border-collapse: collapse; width: 50%; margin-top: 10px; }
                     th, td { border: 1px solid black; padding: 8px; text-align: left; }
                     th { background-color: #f2f2f2; }
+                    .btn { display: inline-block; padding: 10px; background: green; color: white; text-decoration: none; }
                 </style>
             </head>
             <body>
                 <h1>Список клиентов</h1>
+                <!-- target="_blank" открывает форму в новой вкладке -->
+                <a href="/add" target="_blank" class="btn">+ Добавить клиента</a>
                 <table>
                     <tr>
                         <th>Клиент</th>

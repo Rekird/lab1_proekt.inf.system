@@ -3,14 +3,14 @@ import re
 
 
 class ClientShort:
-    def __init__(self, last_name: str, initials: str, phone_number: str):
+    def __init__(self, client_id: int, last_name: str, initials: str, phone_number: str):
+        self.client_id = client_id  # <--- Добавили ID
         self.last_name = last_name
         self.initials = initials
         self.phone_number = phone_number
 
     def __str__(self) -> str:
         return f"{self.last_name} {self.initials}, Тел: {self.phone_number}"
-
 
 class Client:
     def __init__(self, *args):
@@ -165,28 +165,8 @@ class ClientMapper:
     @staticmethod
     def short_version(client: Client) -> ClientShort:
         return ClientShort(
-            client.last_name, f"{client.first_name[0]}.", client.phone_number
+            client.client_id,  # <--- Передаем ID
+            client.last_name, 
+            f"{client.first_name[0]}.", 
+            client.phone_number
         )
-
-
-if __name__ == "__main__":
-    client1 = Client(1, "Иванов", "Иван", "1234 567890", "(999) 123-45-67")
-    print("Стандартное создание:", client1)
-
-    json_data = (
-        '{"client_id": 3, "last_name": "Попова", "first_name": "Анна", '
-        '"passport_data": "5555 666666", "phone_number": "9223334455"}'
-    )
-    client_json = Client(json_data)
-    print("Создание из JSON:", client_json)
-
-    csv_data = "4, Кузнецов, Дмитрий, 9999 000000, 9556667788"
-    client_csv = Client(csv_data)
-    print("Создание из строки:", client_csv)
-
-    client3 = Client(6, "ASSD", "asdsf", "1564 984695", "(996) 123-45-67")
-    full_clients = [client1, client_json, client_csv]
-    client_shorts = [ClientMapper.short_version(client) for client in full_clients]
-
-    for short_client in client_shorts:
-        print(short_client)

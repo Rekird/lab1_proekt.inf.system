@@ -6,7 +6,7 @@ from models.repository_base import ClientRepositoryInMemory
 class Client_rep_yaml:
     def __init__(self, file_path: str):
         self.file_path = file_path
-        self._memory = ClientRepositoryInMemory()  # Композиция
+        self._memory = ClientRepositoryInMemory()  # Композиция вместо наследования
         self.read_from_file()
 
     def read_from_file(self):
@@ -32,6 +32,7 @@ class Client_rep_yaml:
             ]
             yaml.dump(data, file, allow_unicode=True, sort_keys=False)
 
+    # Делегирование CRUD-операций в _memory
     def get_all(self): return self._memory.get_all()
     def get_by_id(self, client_id): return self._memory.get_by_id(client_id)
     def get_k_n_short_list(self, k, n): return self._memory.get_k_n_short_list(k, n)
