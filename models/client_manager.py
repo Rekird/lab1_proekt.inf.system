@@ -39,7 +39,8 @@ class ClientManager:
             raise RuntimeError("Хранилище не подключено! Вызовите метод open().")
         return self._storage
 
-    # --- Базовые CRUD операции (работают для всех) ---
+    def get_k_n_short_list(self, k, n):
+        return self._check().get_k_n_short_list(k, n)
 
     def get_all(self):
         return self._check().get_all()
@@ -47,14 +48,23 @@ class ClientManager:
     def get_by_id(self, client_id):
         return self._check().get_by_id(client_id)
 
-    def get_k_n_short_list(self, k, n):
-        return self._check().get_k_n_short_list(k, n)
-
     def add(self, client):
-        return self._check().add(client)
+        storage = self._check()
+        # Проверка уникальности паспорта
+        for c in storage.get_all():
+            if c.passport_data == client.passport_data:
+                raise ValueError(f"Клиент с паспортом {client.passport_data} уже существует!")
+        return storage.add(client)
 
     def update(self, client_id, new_client):
-        return self._check().update(client_id, new_client)
+        storage = self._check()
+        # Проверка уникальности паспорта (кроме текущего клиента)
+        for c in storage.get_all():
+            if c.passport_data == new_client.passport_data and c.client_id != client_id:
+                raise ValueError(
+                    f"Паспорт {new_client.passport_data} уже принадлежит другому клиенту (ID {c.client_id})!"
+                )
+        return storage.update(client_id, new_client)
 
     def delete(self, client_id):
         return self._check().delete(client_id)
@@ -62,7 +72,7 @@ class ClientManager:
     def get_count(self):
         return self._check().get_count()
 
-    # --- SQL-специфичные операции (только для БД) ---
+    # SQL-операции (только для БД)
 
     def get_page_short(self, k, n, where_sql="", where_params=(), order_sql=""):
         storage = self._check()

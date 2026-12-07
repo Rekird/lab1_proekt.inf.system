@@ -34,11 +34,8 @@ class ClientRepositoryInMemory:
     def __init__(self):
         self.clients = []
 
-    def read_from_file(self):
-        raise NotImplementedError("Метод должен быть реализован в классе-наследнике")
-
-    def write_to_file(self):
-        raise NotImplementedError("Метод должен быть реализован в классе-наследнике")
+    def get_all(self) -> list:
+        return list(self.clients)
 
     def get_by_id(self, client_id: int) -> Client:
         for c in self.clients:
@@ -47,6 +44,7 @@ class ClientRepositoryInMemory:
         raise ValueError(f"Клиент с ID {client_id} не найден.")
 
     def get_k_n_short_list(self, k: int, n: int) -> list:
+        ClientRepositoryBase._validate_page(k, n)
         start = (n - 1) * k
         end = start + k
         return [ClientMapper.short_version(c) for c in self.clients[start:end]]

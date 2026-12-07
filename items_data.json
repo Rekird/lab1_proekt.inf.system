@@ -1,0 +1,38 @@
+[
+    {
+        "item_id": 1,
+        "item_name": "Золотое кольцо 585 пробы",
+        "description": "Вес 4.2 г, без вставок, состояние отличное",
+        "app_value": 25000.0
+    },
+    {
+        "item_id": 2,
+        "item_name": "Ноутбук ASUS VivoBook 15",
+        "description": "Core i5, 16GB RAM, SSD 512GB, с зарядным устройством",
+        "app_value": 42000.0
+    },
+    {
+        "item_id": 3,
+        "item_name": "Часы Tissot Classic Dream",
+        "description": "Швейцарские, кожаный ремешок, оригинальная коробка",
+        "app_value": 34000.0
+    },
+    {
+        "item_id": 4,
+        "item_name": "Смартфон iPhone 14 128GB",
+        "description": "Цвет Midnight, АКБ 92%, без сколов",
+        "app_value": 48000.0
+    },
+    {
+        "item_id": 5,
+        "item_name": "Золотая цепочка плетение Бисмарк",
+        "description": "585 проба, длина 55 см, вес 11.5 г",
+        "app_value": 68000.0
+    },
+    {
+        "item_id": 6,
+        "item_name": "Фотоаппарат Canon EOS R50",
+        "description": "Кит 18-45mm, пробег 2500 кадров, сумка в комплекте",
+        "app_value": 52000.0
+    }
+]

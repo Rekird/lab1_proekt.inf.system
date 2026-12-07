@@ -3,10 +3,11 @@ import yaml
 from models.client import Client
 from models.repository_base import ClientRepositoryInMemory
 
+
 class Client_rep_yaml:
     def __init__(self, file_path: str):
         self.file_path = file_path
-        self._memory = ClientRepositoryInMemory()  # Композиция вместо наследования
+        self._memory = ClientRepositoryInMemory()
         self.read_from_file()
 
     def read_from_file(self):
@@ -32,11 +33,26 @@ class Client_rep_yaml:
             ]
             yaml.dump(data, file, allow_unicode=True, sort_keys=False)
 
-    # Делегирование CRUD-операций в _memory
-    def get_all(self): return self._memory.get_all()
-    def get_by_id(self, client_id): return self._memory.get_by_id(client_id)
-    def get_k_n_short_list(self, k, n): return self._memory.get_k_n_short_list(k, n)
-    def add(self, client): return self._memory.add(client)
-    def update(self, client_id, new_client): return self._memory.update(client_id, new_client)
-    def delete(self, client_id): return self._memory.delete(client_id)
-    def get_count(self): return self._memory.get_count()
+    def get_all(self):
+        return self._memory.get_all()
+
+    def get_by_id(self, client_id):
+        return self._memory.get_by_id(client_id)
+
+    def get_k_n_short_list(self, k, n):
+        return self._memory.get_k_n_short_list(k, n)
+
+    def add(self, client):
+        self._memory.add(client)
+        self.write_to_file()
+
+    def update(self, client_id, new_client):
+        self._memory.update(client_id, new_client)
+        self.write_to_file()
+
+    def delete(self, client_id):
+        self._memory.delete(client_id)
+        self.write_to_file()
+
+    def get_count(self):
+        return self._memory.get_count()

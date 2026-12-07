@@ -9,16 +9,19 @@ from models.client_rep_decorator import (
 
 def test_client():
     print("=== 1. ТЕСТ КЛАССА CLIENT ===")
-    
+
     # Создание разными способами
     c1 = Client(1, "Иванов", "Иван", "1111 222222", "9001112233")
-    c2 = Client('{"client_id": 2, "last_name": "Петров", "first_name": "Петр", "passport_data": "3333 444444", "phone_number": "9009998877"}')
+    c2 = Client(
+        '{"client_id": 2, "last_name": "Петров", "first_name": "Петр", '
+        '"passport_data": "3333 444444", "phone_number": "9009998877"}'
+    )
     c3 = Client("3, Сидоров, Алексей, 1111 222222, 9005554433")
-    
+
     print(f"  Из аргументов: {c1}")
     print(f"  Из JSON:       {c2}")
     print(f"  Из CSV:        {c3}")
-    
+
     # Проверка равенства (по паспорту)
     assert c1 == c3, "Иванов и Сидоров должны быть равны (одинаковый паспорт)"
     assert c1 != c2
@@ -30,7 +33,7 @@ def test_client():
         raise AssertionError("Пустая фамилия должна вызывать ошибку")
     except ValueError:
         print("  Валидация (пустая фамилия): OK")
-    
+
     print("  Краткая версия:", ClientMapper.short_version(c1))
     print()
 
@@ -70,11 +73,11 @@ def test_crud(manager: ClientManager, storage_name: str):
 def test_file_decorator(manager: ClientManager):
     print("=== 3. ТЕСТ ФАЙЛОВОГО ДЕКОРАТОРА ===")
     d = ClientRepositoryFilterSortDecorator(manager)
-    
+
     # Сортировка в памяти
     page = d.get_k_n_short_list(2, 1, sort_by="last_name")
     print(f"  Сортировка по фамилии: {[str(x) for x in page]}")
-    
+
     # Ошибка при неверном поле
     try:
         d.get_count(sort_by="unknown_field")
@@ -86,15 +89,15 @@ def test_file_decorator(manager: ClientManager):
 def test_db_decorator(manager: ClientManager):
     print("=== 4. ТЕСТ SQL-ДЕКОРАТОРА (БД) ===")
     d = ClientRepositoryDBSortFilterDecorator(manager)
-    
+
     # Сортировка через SQL (ORDER BY)
     page = d.get_k_n_short_list(2, 1, sort_by="last_name")
     print(f"  SQL: ORDER BY last_name ASC -> {[str(x) for x in page]}")
-    
+
     # Фильтрация через SQL (WHERE)
     filtered = d.get_k_n_short_list(5, 1, filter_by={"last_name": "Смирнов-Новый"})
     print(f"  SQL: WHERE last_name='Смирнов-Новый' -> найдено {len(filtered)}")
-    
+
     # Ошибки
     try:
         d.get_count(filter_by={"unknown": "x"})
@@ -105,7 +108,7 @@ def test_db_decorator(manager: ClientManager):
 
 def demo_transfer():
     print("=== 5. ДЕМОНСТРАЦИЯ: ЧТЕНИЕ ИЗ YAML, ЗАПИСЬ В JSON (БЕЗ ПОДНЯТИЯ БД) ===")
-    
+
     # Создаём пустой менеджер
     manager = ClientManager()
 
@@ -115,6 +118,8 @@ def demo_transfer():
     print(f"  Прочитано из YAML: {len(clients)} клиентов")
 
     # 2. Переключаемся на JSON (определяется по .json)
+    if os.path.exists("export.json"):
+        os.remove("export.json")
     manager.open("export.json")
     for c in clients:
         manager.add(c)
@@ -127,11 +132,15 @@ if __name__ == "__main__":
     test_client()
 
     # 2. Тест JSON через ClientManager
+    if os.path.exists("test_data.json"):
+        os.remove("test_data.json")
     manager = ClientManager("test_data.json")
     test_crud(manager, "JSON")
     test_file_decorator(manager)
 
     # 3. Тест YAML через ClientManager
+    if os.path.exists("test_data.yaml"):
+        os.remove("test_data.yaml")
     manager.open("test_data.yaml")
     test_crud(manager, "YAML")
     test_file_decorator(manager)
@@ -141,17 +150,17 @@ if __name__ == "__main__":
         print("=== 4. ТЕСТ БД ПРОПУЩЕН (нет DB_PASSWORD) ===\n")
     else:
         db_config = {
-            "dbname": os.environ.get("DB_NAME", "Lombard"),
-            "user": os.environ.get("DB_USER", "postgres"),
+            "dbname": "Lombard",
+            "user": "postgres",
             "password": os.environ["DB_PASSWORD"],
-            "host": os.environ.get("DB_HOST", "localhost"),
+            "host": "localhost",
+            "port": "5432",
         }
-        manager.open(db_config)  # Подключаем БД (определяется по типу dict)
-        
-        # Очистка таблицы перед тестом (через адаптер внутри менеджера)
+        manager.open(db_config)
+
         with manager._storage.adaptee.db_manager.get_connection().cursor() as cur:
             cur.execute("TRUNCATE TABLE clients RESTART IDENTITY;")
-            
+
         test_crud(manager, "PostgreSQL")
         test_db_decorator(manager)
 

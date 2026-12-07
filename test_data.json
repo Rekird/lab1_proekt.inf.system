@@ -1,30 +1,44 @@
 [
     {
         "client_id": 1,
-        "last_name": "Иванов",
-        "first_name": "Иван",
-        "passport_data": "1234 567890",
-        "phone_number": "9001112233"
+        "last_name": "Смирнов",
+        "first_name": "Алексей",
+        "passport_data": "4510 123456",
+        "phone_number": "+79991112233"
     },
     {
         "client_id": 2,
-        "last_name": "Петров",
-        "first_name": "Петр",
-        "passport_data": "5555 666666",
-        "phone_number": "9009998877"
+        "last_name": "Козлова",
+        "first_name": "Мария",
+        "passport_data": "4512 234567",
+        "phone_number": "+79162223344"
     },
     {
         "client_id": 3,
-        "last_name": "Смирнов-Обновленный",
-        "first_name": "Алексей",
-        "passport_data": "1234 567890",
-        "phone_number": "9990001122"
+        "last_name": "Петров",
+        "first_name": "Дмитрий",
+        "passport_data": "4514 345678",
+        "phone_number": "+79263334455"
+    },
+    {
+        "client_id": 4,
+        "last_name": "Соколова",
+        "first_name": "Елена",
+        "passport_data": "4516 456789",
+        "phone_number": "+79034445566"
     },
     {
         "client_id": 5,
-        "last_name": "Васильев",
-        "first_name": "Василий",
-        "passport_data": "5555 666666",
-        "phone_number": "9994445566"
+        "last_name": "Волков",
+        "first_name": "Игорь",
+        "passport_data": "4518 567890",
+        "phone_number": "+79855556677"
+    },
+    {
+        "client_id": 6,
+        "last_name": "Морозова",
+        "first_name": "Анна",
+        "passport_data": "4520 678901",
+        "phone_number": "+79776667788"
     }
 ]

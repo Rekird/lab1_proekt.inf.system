@@ -1,20 +1,5 @@
 - client_id: 1
-  last_name: Иванов
-  first_name: Иван
-  passport_data: 1234 567890
-  phone_number: '9001112233'
-- client_id: 2
-  last_name: Петров
-  first_name: Петр
-  passport_data: 5555 666666
-  phone_number: '9009998877'
-- client_id: 3
-  last_name: Смирнов-Обновленный
+  last_name: Смирнов-Новый
   first_name: Алексей
   passport_data: 1234 567890
   phone_number: '9990001122'
-- client_id: 5
-  last_name: Васильев
-  first_name: Василий
-  passport_data: 5555 666666
-  phone_number: '9994445566'

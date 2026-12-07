@@ -13,6 +13,7 @@ class Subject:
         for observer in self._observers:
             observer.update(self._state)
 
+
 class ClientRepositoryObserver(Subject):
     def __init__(self, manager):
         super().__init__()

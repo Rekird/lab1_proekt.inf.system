@@ -1,0 +1,56 @@
+[
+    {
+        "contract_id": 1,
+        "client_id": 1,
+        "item_id": 1,
+        "loan_amount": 18000.0,
+        "commission": 1800.0,
+        "due_date": "2026-12-25",
+        "is_confiscated": false
+    },
+    {
+        "contract_id": 2,
+        "client_id": 2,
+        "item_id": 2,
+        "loan_amount": 30000.0,
+        "commission": 3000.0,
+        "due_date": "2026-11-30",
+        "is_confiscated": false
+    },
+    {
+        "contract_id": 3,
+        "client_id": 3,
+        "item_id": 3,
+        "loan_amount": 24000.0,
+        "commission": 2400.0,
+        "due_date": "2026-10-15",
+        "is_confiscated": true
+    },
+    {
+        "contract_id": 4,
+        "client_id": 4,
+        "item_id": 4,
+        "loan_amount": 35000.0,
+        "commission": 3500.0,
+        "due_date": "2027-01-15",
+        "is_confiscated": false
+    },
+    {
+        "contract_id": 5,
+        "client_id": 5,
+        "item_id": 5,
+        "loan_amount": 50000.0,
+        "commission": 4500.0,
+        "due_date": "2026-12-30",
+        "is_confiscated": false
+    },
+    {
+        "contract_id": 6,
+        "client_id": 6,
+        "item_id": 6,
+        "loan_amount": 38000.0,
+        "commission": 3800.0,
+        "due_date": "2026-11-20",
+        "is_confiscated": false
+    }
+]

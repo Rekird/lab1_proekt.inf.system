@@ -4,13 +4,14 @@ import re
 
 class ClientShort:
     def __init__(self, client_id: int, last_name: str, initials: str, phone_number: str):
-        self.client_id = client_id  # <--- Добавили ID
+        self.client_id = client_id
         self.last_name = last_name
         self.initials = initials
         self.phone_number = phone_number
 
     def __str__(self) -> str:
         return f"{self.last_name} {self.initials}, Тел: {self.phone_number}"
+
 
 class Client:
     def __init__(self, *args):
@@ -156,8 +157,7 @@ class Client:
         return self.passport_data == other.passport_data
 
     def __hash__(self) -> int:
-        # Согласовано с __eq__: равенство определяется по паспортным данным,
-        # поэтому и хэш считается по ним.
+        # Хэш согласован с __eq__ (по паспорту).
         return hash(self.passport_data)
 
 
@@ -165,8 +165,8 @@ class ClientMapper:
     @staticmethod
     def short_version(client: Client) -> ClientShort:
         return ClientShort(
-            client.client_id,  # <--- Передаем ID
-            client.last_name, 
-            f"{client.first_name[0]}.", 
+            client.client_id,
+            client.last_name,
+            f"{client.first_name[0]}.",
             client.phone_number
         )
